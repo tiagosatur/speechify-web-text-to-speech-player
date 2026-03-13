@@ -26,12 +26,22 @@ function getWordRange(element: Element, charIndex: number, charLength: number) {
   return range;
 }
 
+let currentElement: HTMLElement | null = null;
+
 export function speechify(element: HTMLElement) {
   const speechSynthesis = window.speechSynthesis;
-  const utterance = new SpeechSynthesisUtterance(element.textContent || "");
+
+  if (speechSynthesis.speaking && currentElement === element) {
+    speechSynthesis.cancel();
+    currentElement = null;
+    return;
+  }
 
   speechSynthesis.cancel();
   CSS.highlights.clear();
+  currentElement = element;
+
+  const utterance = new SpeechSynthesisUtterance(element.textContent || "");
 
   utterance.onboundary = (event) => {
     const startIndex = event.charIndex;

@@ -44,4 +44,59 @@ const IGNORE_LIST = [
  *            </body>;
  *            In this case, #content-1 should not be considered as a top level readable element.
  */
-export function getTopLevelReadableElementsOnPage(): HTMLElement[] {}
+
+
+function hasText(el: HTMLElement) {
+  // TODO: checar se textContent nao e vazio
+  return el.textContent.trim().length > 0;
+}
+
+function isBlocked(el: Element) {
+  // TODO: checar se esta na IGNORE list
+  return IGNORE_LIST.includes(el.tagName);
+}
+
+function getLeaves(el: HTMLElement, result: HTMLElement[] = []) {
+  // TODO: pular se bloqueado
+  if(isBlocked(el)) return result;
+
+  // TODO: filtrar filhos bloqueados
+  const elementChildren = Array.from(el.children).filter(c => !isBlocked(c)) as HTMLElement[];
+
+  // TODO: se nao tem filhos validos e tem texto → e folha
+  if(elementChildren.length === 0 && hasText(el)) {
+    result.push(el)
+  } else {
+    // TODO: senao, recursar nos filhos
+    for (const child of elementChildren) {
+      getLeaves(child, result)
+    }
+  }
+
+  return result;
+}
+
+function climbToTopLevel(el: HTMLElement) {
+  let current = el;
+  // TODO: subir enquanto pai tem 1 unico filho-elemento
+  // TODO: parar no body
+  while(
+    current.parentElement &&
+    current.parentElement.tagName !== "BODY" &&
+    current.parentElement.children.length === 1
+  
+  ) {
+    current = current.parentElement;
+  }
+
+  return current;
+}
+
+// TODO: coletar folhas, subir, remover duplicatas
+export function getTopLevelReadableElementsOnPage(): HTMLElement[] {
+  const leaves = getLeaves(document.body);
+  const topLevels = [...new Set(leaves.map(climbToTopLevel))];
+
+  return topLevels;
+
+}

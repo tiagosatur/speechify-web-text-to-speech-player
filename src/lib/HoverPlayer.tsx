@@ -1,5 +1,10 @@
+import { useMemo } from "react";
+import { getTopLevelReadableElementsOnPage } from "./parser";
+import { type HoveredElementInfo, useHoveredParagraphCoordinate } from "./hook";
+import { speechify } from "./play";
+
 // This is a simple play button SVG that you can use in your hover player
-const PlayButton = (props: React.SVGProps<SVGSVGElement>) => (
+const PlayButton = (props: React.SVGProps<SVGSVGElement> & { hovered:  HoveredElementInfo }) => (
   <svg
     id="play-icon"
     width="24"
@@ -11,6 +16,12 @@ const PlayButton = (props: React.SVGProps<SVGSVGElement>) => (
       cursor: "pointer",
       background: "#6B78FC",
       borderRadius: "50%",
+        position: 'absolute',
+        top: props.hovered.top,
+        left: props.hovered.left,
+        height: props.hovered.heightOfFirstLine,
+        display: 'flex',
+        alignItems: 'center',
     }}
     {...props}
   >
@@ -27,4 +38,13 @@ const PlayButton = (props: React.SVGProps<SVGSVGElement>) => (
  * The hover player should contain a play button that when clicked, should play the text of the paragraph
  * This component should make use of the useHoveredParagraphCoordinate hook to get information about the hovered paragraph
  */
-export default function HoverPlayer() {}
+export default function HoverPlayer() {
+  const topLevelElements = useMemo(getTopLevelReadableElementsOnPage, []);
+  const hovered = useHoveredParagraphCoordinate(topLevelElements);
+  
+  if(hovered) {
+    return <PlayButton onClick={() => speechify(hovered.element)} hovered={hovered} />
+  }
+
+  return null
+}
